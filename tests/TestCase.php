@@ -4,9 +4,6 @@ namespace Turahe\Otp\Test;
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Application;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Schema;
-use Turahe\Otp\OtpServiceProvider;
 
 class TestCase extends \Orchestra\Testbench\TestCase
 {
@@ -19,7 +16,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
     protected function getPackageProviders($app)
     {
         return [
-            OtpServiceProvider::class,
+            \Turahe\Otp\OtpServiceProvider::class,
         ];
     }
 
@@ -28,10 +25,10 @@ class TestCase extends \Orchestra\Testbench\TestCase
      */
     protected function getEnvironmentSetUp($app)
     {
-        $this->initializeDirectory($this->getTempDirectory());
+        $this->initializeDirectory($this->getTempDirectory(), $app);
 
-        config()->set('database.default', 'sqlite');
-        config()->set('database.connections.sqlite', [
+        $app['config']->set('database.default', 'sqlite');
+        $app['config']->set('database.connections.sqlite', [
             'driver' => 'sqlite',
             'database' => $this->getTempDirectory().'/database.sqlite',
             'prefix' => '',
@@ -42,7 +39,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
     {
         file_put_contents($this->getTempDirectory().'/database.sqlite', null);
 
-        Schema::create('test_models', function (Blueprint $table) {
+        $app['db']->connection()->getSchemaBuilder()->create('test_models', function (Blueprint $table) {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->string('other_field')->nullable();
@@ -50,7 +47,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         });
 
         // Create otp_tokens table for testing
-        Schema::create('otp_tokens', function (Blueprint $table) {
+        $app['db']->connection()->getSchemaBuilder()->create('otp_tokens', function (Blueprint $table) {
             $table->id();
             $table->string('identity'); // email or number phone
             $table->string('token');
@@ -59,13 +56,13 @@ class TestCase extends \Orchestra\Testbench\TestCase
         });
     }
 
-    protected function initializeDirectory(string $directory)
+    protected function initializeDirectory(string $directory, Application $app)
     {
-        if (File::isDirectory($directory)) {
-            File::deleteDirectory($directory);
+        if ($app['files']->isDirectory($directory)) {
+            $app['files']->deleteDirectory($directory);
         }
-        if (! File::isDirectory($directory)) {
-            File::makeDirectory($directory, 0755, true);
+        if (! $app['files']->isDirectory($directory)) {
+            $app['files']->makeDirectory($directory, 0755, true);
         }
     }
 

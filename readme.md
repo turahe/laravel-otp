@@ -153,27 +153,39 @@ protected function schedule(Schedule $schedule)
 
 ## Testing 🧪
 
-The package includes comprehensive test coverage:
+The package includes comprehensive test coverage organized into Unit and Feature tests:
 
 ```bash
 # Run all tests
 composer test
 
-# Run specific test suites
-composer test tests/HelperTest.php
-composer test tests/Jobs/SendOtpTest.php
-composer test tests/Services/TokenTest.php
+# Run only unit tests (72 tests - isolated class testing)
+composer test:unit
+
+# Run only feature tests (33 tests - integration testing)
+composer test:feature
 
 # Run with coverage report
 composer test -- --coverage-html coverage/
 ```
 
-### Test Coverage
+### Test Structure
 
+**Unit Tests** (`tests/Unit/`) - 72 tests, 114 assertions
 - **Helper Functions**: Phone validation, email provider extraction, disposable email detection
-- **SendOtp Job**: Email queuing, parameter handling, edge cases
 - **Token Service**: OTP generation, validation, expiry handling, serialization
-- **Integration Tests**: Full workflow testing with database interactions
+
+**Feature Tests** (`tests/Feature/`) - 33 tests, 57 assertions
+- **SendOtp Job**: Email queuing, parameter handling, edge cases
+- **RemoveInvalidateOtp Command**: Expired token cleanup, batch processing
+
+### Test Coverage Summary
+
+- **Total Tests**: 105
+- **Total Assertions**: 171
+- **Code Coverage**: Core functionality fully covered
+- **PHP Versions**: 8.2, 8.3, 8.4
+- **Laravel Versions**: 10.x, 11.x, 12.x
 
 ## CI/CD Pipeline 🚀
 

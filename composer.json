@@ -1,7 +1,19 @@
 {
     "name": "turahe/otp",
-    "description": "send OTP to every where",
+    "description": "A robust Laravel package for generating and validating One-Time Passwords (OTP) with email integration, automatic cleanup, and comprehensive testing support for PHP 8.2+",
     "license": "MIT",
+    "keywords": [
+        "laravel",
+        "otp",
+        "one-time-password",
+        "authentication",
+        "verification",
+        "2fa",
+        "security",
+        "email-verification",
+        "token"
+    ],
+    "type": "library",
     "authors": [
         {
             "name": "Nur Wachid",
@@ -10,17 +22,24 @@
     ],
     "require": {
         "php": "^8.2",
-        "giggsey/libphonenumber-for-php": "^9.0",
+        "giggsey/libphonenumber-for-php": "^8.0|^9.0",
         "illuminate/container": "^10.0|^11.0|^12.0",
         "illuminate/notifications": "^10.0|^11.0|^12.0",
         "illuminate/support": "^10.0|^11.0|^12.0"
     },
     "require-dev": {
         "laravel/pint": "^1.0",
-        "orchestra/testbench": "^8.0|^9.0|^10.0"
+        "mockery/mockery": "^1.6",
+        "orchestra/testbench": "^8.0|^9.0|^10.0",
+        "phpunit/phpunit": "^10.5.11|^11.0"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "preferred-install": "dist",
+        "optimize-autoloader": true
+    },
     "autoload": {
         "psr-4": {
             "Turahe\\Otp\\": "src/"
@@ -31,7 +50,9 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Turahe\\Otp\\Test\\": "tests/"
+            "Turahe\\Otp\\Test\\": "tests/",
+            "Turahe\\Otp\\Test\\Unit\\": "tests/Unit/",
+            "Turahe\\Otp\\Test\\Feature\\": "tests/Feature/"
         }
     },
     "extra": {
@@ -48,6 +69,8 @@
         "cs-check": "pint --test",
         "cs-fix": "pint",
         "stan": "phpstan analyse",
-        "test": "phpunit"
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite=Unit",
+        "test:feature": "phpunit --testsuite=Feature"
     }
 }

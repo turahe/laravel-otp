@@ -1,9 +1,10 @@
 <?php
 
-namespace Turahe\Otp\Test;
+namespace Turahe\Otp\Test\Unit;
 
 use libphonenumber\NumberParseException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Turahe\Otp\Test\TestCase;
 
 /**
  * Helper Functions Test Suite
@@ -22,14 +23,14 @@ class HelperTest extends TestCase
         parent::setUp();
 
         // Set up test configuration
-        config(['app.locale' => 'id']);
-        config(['disposable-email-providers' => [
+        $this->app['config']->set('app.locale', 'id');
+        $this->app['config']->set('disposable-email-providers', [
             'tempmail.org',
             '10minutemail.com',
             'guerrillamail.com',
             'mailinator.com',
             'yopmail.com',
-        ]]);
+        ]);
     }
 
     #[DataProvider('validPhoneNumbersProvider')]

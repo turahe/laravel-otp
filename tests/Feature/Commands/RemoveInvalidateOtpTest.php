@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Commands;
+namespace Turahe\Otp\Test\Feature\Commands;
 
 use Turahe\Otp\Commands\RemoveInvalidateOtp;
 use Turahe\Otp\Test\TestCase;

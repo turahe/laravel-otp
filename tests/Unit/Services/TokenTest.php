@@ -1,6 +1,6 @@
 <?php
 
-namespace Turahe\Otp\Test\Services;
+namespace Turahe\Otp\Test\Unit\Services;
 
 use Carbon\Carbon;
 use Turahe\Otp\Services\Token;
@@ -22,8 +22,8 @@ class TokenTest extends TestCase
         parent::setUp();
 
         // Set up test configuration
-        config(['otp.table' => 'otp_tokens']);
-        config(['otp.expires' => 15]); // 15 minutes
+        $this->app['config']->set('otp.table', 'otp_tokens');
+        $this->app['config']->set('otp.expires', 15); // 15 minutes
     }
 
     public function test_constructor_with_all_parameters()

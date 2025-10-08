@@ -1,6 +1,6 @@
 <?php
 
-namespace Turahe\Otp\Test\Jobs;
+namespace Turahe\Otp\Test\Feature\Jobs;
 
 use Illuminate\Support\Facades\Mail;
 use Turahe\Otp\Jobs\SendOtp;

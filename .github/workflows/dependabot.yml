@@ -2,11 +2,11 @@ name: Dependabot
 
 on:
   pull_request:
-    branches: [ master ]
+    branches: [ master, main ]
 
 jobs:
   test-dependabot:
-    name: Test Dependabot PR
+    name: Test Dependabot PR (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     if: github.actor == 'dependabot[bot]'
     
@@ -14,7 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         php: [8.2, 8.3, 8.4]
-        laravel: [10.*, 11.*, 12.*]
     
     steps:
       - name: Checkout code
@@ -25,13 +24,24 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite
-          coverage: xdebug
+          coverage: none
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Execute tests
-        run: vendor/bin/phpunit
+      - name: Execute all tests
+        run: composer test
 
   approve-dependabot:
     name: Approve Dependabot PR
