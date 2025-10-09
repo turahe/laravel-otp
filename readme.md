@@ -2,9 +2,13 @@
 
 [![Tests](https://github.com/turahe/laravel-otp/workflows/CI/badge.svg)](https://github.com/turahe/laravel-otp/actions)
 [![Code Quality](https://github.com/turahe/laravel-otp/workflows/CI/badge.svg)](https://github.com/turahe/laravel-otp/actions)
+[![codecov](https://codecov.io/gh/turahe/laravel-otp/branch/master/graph/badge.svg)](https://codecov.io/gh/turahe/laravel-otp)
 [![Latest Stable Version](https://poser.pugx.org/turahe/otp/v/stable)](https://packagist.org/packages/turahe/otp)
 [![Total Downloads](https://poser.pugx.org/turahe/otp/downloads)](https://packagist.org/packages/turahe/otp)
 [![License](https://poser.pugx.org/turahe/otp/license)](https://packagist.org/packages/turahe/otp)
+[![PHP Version](https://img.shields.io/packagist/php-v/turahe/otp)](https://packagist.org/packages/turahe/otp)
+[![Laravel Version](https://img.shields.io/badge/Laravel-10%20%7C%2011%20%7C%2012-FF2D20?logo=laravel)](https://laravel.com)
+[![PHPStan](https://img.shields.io/badge/PHPStan-enabled-brightgreen.svg)](https://github.com/phpstan/phpstan)
 
 ## Introduction 🖖
 
