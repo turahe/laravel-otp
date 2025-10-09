@@ -2,15 +2,19 @@
 
 namespace Turahe\Otp\Test\Feature\Commands;
 
+use Illuminate\Support\Facades\Artisan;
 use Turahe\Otp\Commands\RemoveInvalidateOtp;
+use Turahe\Otp\Models\OtpToken;
 use Turahe\Otp\Test\TestCase;
 
 class RemoveInvalidateOtpTest extends TestCase
 {
-    protected function tearDown(): void
+    protected function setUp(): void
     {
-        \Mockery::close();
-        parent::tearDown();
+        parent::setUp();
+        
+        // Clear any existing tokens before each test
+        OtpToken::query()->delete();
     }
 
     public function test_it_has_correct_command_name_and_description()
@@ -23,125 +27,80 @@ class RemoveInvalidateOtpTest extends TestCase
 
     public function test_it_returns_zero_on_successful_execution()
     {
-        $command = new RemoveInvalidateOtp;
+        // No expired tokens exist
+        $exitCode = Artisan::call('otp:prune');
 
-        // Mock the OtpToken model to avoid database dependencies
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn(collect([])); // Return empty collection
-
-        $mockToken = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockToken->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
-
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
     }
 
     public function test_it_handles_expired_tokens_deletion()
     {
-        $command = new RemoveInvalidateOtp;
+        // Create expired tokens
+        OtpToken::create([
+            'identity' => 'user1@example.com',
+            'token' => '123456',
+            'expired' => now()->subMinutes(10),
+        ]);
+        
+        OtpToken::create([
+            'identity' => 'user2@example.com',
+            'token' => '654321',
+            'expired' => now()->subMinutes(5),
+        ]);
 
-        // Create mock tokens
-        $mockToken1 = \Mockery::mock();
-        $mockToken1->shouldReceive('delete')->once();
+        $this->assertDatabaseCount('otp_tokens', 2);
 
-        $mockToken2 = \Mockery::mock();
-        $mockToken2->shouldReceive('delete')->once();
+        $exitCode = Artisan::call('otp:prune');
 
-        $mockTokens = collect([$mockToken1, $mockToken2]);
-
-        // Mock the OtpToken model
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn($mockTokens);
-
-        $mockToken = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockToken->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
-
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
+        $this->assertDatabaseCount('otp_tokens', 0);
     }
 
     public function test_it_handles_empty_expired_tokens()
     {
-        $command = new RemoveInvalidateOtp;
+        // No tokens in database
+        $this->assertDatabaseCount('otp_tokens', 0);
 
-        // Mock the OtpToken model to return empty collection
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn(collect([]));
+        $exitCode = Artisan::call('otp:prune');
 
-        $mockToken = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockToken->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
-
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
+        $this->assertDatabaseCount('otp_tokens', 0);
     }
 
     public function test_it_handles_single_expired_token()
     {
-        $command = new RemoveInvalidateOtp;
+        // Create a single expired token
+        OtpToken::create([
+            'identity' => 'user@example.com',
+            'token' => '123456',
+            'expired' => now()->subMinutes(5),
+        ]);
 
-        // Create mock token
-        $mockToken = \Mockery::mock();
-        $mockToken->shouldReceive('delete')->once();
+        $this->assertDatabaseCount('otp_tokens', 1);
 
-        $mockTokens = collect([$mockToken]);
+        $exitCode = Artisan::call('otp:prune');
 
-        // Mock the OtpToken model
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn($mockTokens);
-
-        $mockTokenModel = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockTokenModel->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
-
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
+        $this->assertDatabaseCount('otp_tokens', 0);
     }
 
     public function test_it_handles_large_number_of_expired_tokens()
     {
-        $command = new RemoveInvalidateOtp;
-
-        // Create many mock tokens
-        $mockTokens = collect();
+        // Create many expired tokens
         for ($i = 0; $i < 100; $i++) {
-            $mockToken = \Mockery::mock();
-            $mockToken->shouldReceive('delete')->once();
-            $mockTokens->push($mockToken);
+            OtpToken::create([
+                'identity' => "user{$i}@example.com",
+                'token' => str_pad((string)$i, 6, '0', STR_PAD_LEFT),
+                'expired' => now()->subMinutes(rand(1, 60)),
+            ]);
         }
 
-        // Mock the OtpToken model
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn($mockTokens);
+        $this->assertDatabaseCount('otp_tokens', 100);
 
-        $mockToken = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockToken->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
+        $exitCode = Artisan::call('otp:prune');
 
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
+        $this->assertDatabaseCount('otp_tokens', 0);
     }
 
     public function test_it_handles_database_exception_gracefully()
@@ -166,47 +125,39 @@ class RemoveInvalidateOtpTest extends TestCase
 
     public function test_it_uses_correct_scope_method()
     {
-        $command = new RemoveInvalidateOtp;
+        // Create both expired and valid tokens
+        OtpToken::create([
+            'identity' => 'expired@example.com',
+            'token' => '111111',
+            'expired' => now()->subMinutes(10),
+        ]);
+        
+        OtpToken::create([
+            'identity' => 'valid@example.com',
+            'token' => '222222',
+            'expired' => now()->addMinutes(10),
+        ]);
 
-        // Mock the OtpToken model and verify the expired scope is called
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn(collect([]));
+        $this->assertDatabaseCount('otp_tokens', 2);
 
-        $mockToken = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockToken->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
+        $exitCode = Artisan::call('otp:prune');
 
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
+        // Only expired token should be deleted
+        $this->assertDatabaseCount('otp_tokens', 1);
+        $this->assertDatabaseHas('otp_tokens', ['identity' => 'valid@example.com']);
     }
 
     public function test_it_can_be_executed_multiple_times_safely()
     {
-        $command = new RemoveInvalidateOtp;
-
-        // Mock the OtpToken model for multiple calls
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->times(3)
-            ->andReturn(collect([]));
-
-        $mockToken = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockToken->shouldReceive('expired')
-            ->times(3)
-            ->andReturn($mockQuery);
-
         // Execute command multiple times
-        $result1 = $command->handle();
-        $result2 = $command->handle();
-        $result3 = $command->handle();
+        $exitCode1 = Artisan::call('otp:prune');
+        $exitCode2 = Artisan::call('otp:prune');
+        $exitCode3 = Artisan::call('otp:prune');
 
-        $this->assertEquals(0, $result1);
-        $this->assertEquals(0, $result2);
-        $this->assertEquals(0, $result3);
+        $this->assertEquals(0, $exitCode1);
+        $this->assertEquals(0, $exitCode2);
+        $this->assertEquals(0, $exitCode3);
     }
 
     public function test_it_handles_mixed_success_and_failure_scenarios()
@@ -231,80 +182,72 @@ class RemoveInvalidateOtpTest extends TestCase
 
     public function test_it_handles_empty_collection_after_filtering()
     {
-        $command = new RemoveInvalidateOtp;
+        // Create only valid (non-expired) tokens
+        OtpToken::create([
+            'identity' => 'valid1@example.com',
+            'token' => '111111',
+            'expired' => now()->addMinutes(10),
+        ]);
+        
+        OtpToken::create([
+            'identity' => 'valid2@example.com',
+            'token' => '222222',
+            'expired' => now()->addMinutes(20),
+        ]);
 
-        // Mock the OtpToken model to return empty collection
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn(collect([]));
+        $this->assertDatabaseCount('otp_tokens', 2);
 
-        $mockToken = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockToken->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
+        $exitCode = Artisan::call('otp:prune');
 
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
+        // No tokens should be deleted since none are expired
+        $this->assertDatabaseCount('otp_tokens', 2);
     }
 
     public function test_it_handles_collection_with_single_item()
     {
-        $command = new RemoveInvalidateOtp;
+        // Create single expired token
+        OtpToken::create([
+            'identity' => 'single@example.com',
+            'token' => '123456',
+            'expired' => now()->subMinutes(1),
+        ]);
 
-        // Create single mock token
-        $mockToken = \Mockery::mock();
-        $mockToken->shouldReceive('delete')->once();
+        $this->assertDatabaseCount('otp_tokens', 1);
 
-        $mockTokens = collect([$mockToken]);
+        $exitCode = Artisan::call('otp:prune');
 
-        // Mock the OtpToken model
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn($mockTokens);
-
-        $mockTokenModel = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockTokenModel->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
-
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
+        $this->assertDatabaseCount('otp_tokens', 0);
     }
 
     public function test_it_handles_collection_with_multiple_items()
     {
-        $command = new RemoveInvalidateOtp;
+        // Create multiple expired tokens
+        OtpToken::create([
+            'identity' => 'user1@example.com',
+            'token' => '111111',
+            'expired' => now()->subMinutes(5),
+        ]);
+        
+        OtpToken::create([
+            'identity' => 'user2@example.com',
+            'token' => '222222',
+            'expired' => now()->subMinutes(10),
+        ]);
+        
+        OtpToken::create([
+            'identity' => 'user3@example.com',
+            'token' => '333333',
+            'expired' => now()->subMinutes(15),
+        ]);
 
-        // Create multiple mock tokens
-        $mockToken1 = \Mockery::mock();
-        $mockToken1->shouldReceive('delete')->once();
+        $this->assertDatabaseCount('otp_tokens', 3);
 
-        $mockToken2 = \Mockery::mock();
-        $mockToken2->shouldReceive('delete')->once();
+        $exitCode = Artisan::call('otp:prune');
 
-        $mockToken3 = \Mockery::mock();
-        $mockToken3->shouldReceive('delete')->once();
-
-        $mockTokens = collect([$mockToken1, $mockToken2, $mockToken3]);
-
-        // Mock the OtpToken model
-        $mockQuery = \Mockery::mock();
-        $mockQuery->shouldReceive('get')
-            ->once()
-            ->andReturn($mockTokens);
-
-        $mockTokenModel = \Mockery::mock('alias:Turahe\Otp\Models\OtpToken');
-        $mockTokenModel->shouldReceive('expired')
-            ->once()
-            ->andReturn($mockQuery);
-
-        $result = $command->handle();
-
-        $this->assertEquals(0, $result);
+        $this->assertEquals(0, $exitCode);
+        $this->assertDatabaseCount('otp_tokens', 0);
     }
 
     public function test_it_handles_command_instantiation()

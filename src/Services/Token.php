@@ -41,7 +41,7 @@ class Token implements TokenInterface
         $this->attributes['expired'] = $expiryTime === null ? $this->getDefaultExpiryTime() : $expiryTime;
     }
 
-    public static function generate(string|int $identity, int $expiresAt = 10): self
+    public function generate(string|int $identity, int $expiresAt = 10): Model
     {
         Model::where('identity', $identity)->delete();
 
@@ -54,7 +54,7 @@ class Token implements TokenInterface
         ]);
     }
 
-    public function validate(string $identity, string $token): bool
+    public function validate(string|int $identity, string $token): bool
     {
         $otp = Model::where(['identity' => $identity, 'token' => $token])
             ->where('expired', '>', Carbon::now())
@@ -89,7 +89,7 @@ class Token implements TokenInterface
 
     public function expiryTime(): int
     {
-        return $this->attributes['expiry_time'];
+        return $this->attributes['expired'];
     }
 
     public function expiresAt(): Carbon
@@ -114,7 +114,7 @@ class Token implements TokenInterface
 
     public function invalidate(): void
     {
-        $this->attributes['expiry_time'] = 0;
+        $this->attributes['expired'] = 0;
 
         $this->persist();
     }
@@ -130,7 +130,7 @@ class Token implements TokenInterface
     {
         $seconds = $seconds === null ? $this->getDefaultExpiryTime() : $seconds;
 
-        $this->attributes['expiry_time'] += $seconds;
+        $this->attributes['expired'] += $seconds;
 
         return $this->persist();
     }
@@ -140,9 +140,10 @@ class Token implements TokenInterface
         return new TokenNotification($this);
     }
 
-    public static function retrieveByAttributes(array $attributes): ?self
+    public function retrieveByAttributes(array $attributes): ?self
     {
         // TODO: Implement retrieveByAttributes() method.
+        return null;
     }
 
     /**
@@ -180,6 +181,14 @@ class Token implements TokenInterface
         }
 
         return true;
+    }
+
+    /**
+     * Get the cipher text of the token.
+     */
+    private function cipherText(): string
+    {
+        return $this->token();
     }
 
     /**

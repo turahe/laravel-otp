@@ -78,13 +78,13 @@ interface TokenInterface
     /**
      * Create a new token.
      */
-    public static function generate(
+    public function generate(
         string|int $identity,
-        int $expiresAt,
-    ): self;
+        int $expiresAt = 10,
+    ): mixed;
 
     /**
      * Retrieve a token by the given attributes from the storage.
      */
-    public static function retrieveByAttributes(array $attributes): ?self;
+    public function retrieveByAttributes(array $attributes): ?self;
 }

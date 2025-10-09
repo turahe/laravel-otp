@@ -5,8 +5,8 @@ namespace Turahe\Otp\Facades;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * @method static \Turahe\Otp\Services\Token generate(string $identity, int $expired = 10)
- * @method static \Turahe\Otp\Services\Token validate(string $identity, string $token)
+ * @method \Turahe\Otp\Models\OtpToken generate(string|int $identity, int $expiresAt = 10)
+ * @method bool validate(string|int $identity, string $token)
  */
 class Otp extends Facade
 {
