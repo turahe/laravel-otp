@@ -82,14 +82,12 @@ class TokenTest extends TestCase
     {
         $attributes = ['identity' => 'test@example.com', 'token' => '123456'];
 
-        // This method is not implemented yet, so it should throw an exception or return null
-        try {
-            $retrievedToken = Token::retrieveByAttributes($attributes);
-            $this->assertNull($retrievedToken);
-        } catch (\TypeError $e) {
-            // Expected behavior since the method is not implemented
-            $this->assertStringContainsString('Return value must be of type', $e->getMessage());
-        }
+        // Create an instance to call the method
+        $tokenInstance = new Token('test@example.com', '123456');
+        
+        // This method is not implemented yet, so it should return null
+        $retrievedToken = $tokenInstance->retrieveByAttributes($attributes);
+        $this->assertNull($retrievedToken);
     }
 
     public function test_token_with_different_identity_types()
