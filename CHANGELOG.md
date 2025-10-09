@@ -5,6 +5,46 @@ All notable changes to `turahe/otp` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2025-01-09
+
+### 🐛 Bug Fixes
+
+- **Service Provider**: Fixed missing command registration for `otp:prune` command
+- **Token Interface**: Changed methods from static to instance methods for better OOP compliance
+- **Token Service**: Fixed attribute inconsistencies (`expiry_time` → `expired`)
+- **Service Provider Binding**: Improved Token class binding to support instance method delegation
+
+### ✨ Enhancements
+
+- **README**: Added comprehensive badges (Codecov, PHP Version, Laravel Version, PHPStan)
+- **Facade Tests**: Added 21 comprehensive tests (86 assertions) for Otp Facade functionality
+- **Feature Tests**: Replaced Mockery alias mocks with real database interactions for more reliable testing
+
+### 🔧 Technical Improvements
+
+- **Token Service**:
+  - Changed `generate()` and `validate()` from static to instance methods
+  - Fixed `retrieveByAttributes()` return value
+  - Added missing `cipherText()` method
+  - Fixed all attribute references to use correct property names
+  
+- **Test Suite**:
+  - Total: 126 tests with 274 assertions (up from 105 tests, 171 assertions)
+  - Unit tests: 93 tests, 200 assertions
+  - Feature tests: 33 tests, 74 assertions
+  - All tests passing with no Mockery issues
+
+- **Code Quality**:
+  - No linting errors
+  - PSR-12 compliant
+  - PHPStan enabled
+
+### 📝 Documentation
+
+- Updated README with additional badges for better visibility
+- Improved Facade method documentation with correct type hints
+- All `@method` annotations now reflect instance methods correctly
+
 ## [1.0.0] - 2025-01-20
 
 ### 🎉 Initial Stable Release
