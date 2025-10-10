@@ -84,7 +84,7 @@ class TokenTest extends TestCase
 
         // Create an instance to call the method
         $tokenInstance = new Token('test@example.com', '123456');
-        
+
         // This method is not implemented yet, so it should return null
         $retrievedToken = $tokenInstance->retrieveByAttributes($attributes);
         $this->assertNull($retrievedToken);

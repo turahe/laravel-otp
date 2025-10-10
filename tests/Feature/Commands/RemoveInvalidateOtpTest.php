@@ -12,7 +12,7 @@ class RemoveInvalidateOtpTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         // Clear any existing tokens before each test
         OtpToken::query()->delete();
     }
@@ -41,7 +41,7 @@ class RemoveInvalidateOtpTest extends TestCase
             'token' => '123456',
             'expired' => now()->subMinutes(10),
         ]);
-        
+
         OtpToken::create([
             'identity' => 'user2@example.com',
             'token' => '654321',
@@ -90,7 +90,7 @@ class RemoveInvalidateOtpTest extends TestCase
         for ($i = 0; $i < 100; $i++) {
             OtpToken::create([
                 'identity' => "user{$i}@example.com",
-                'token' => str_pad((string)$i, 6, '0', STR_PAD_LEFT),
+                'token' => str_pad((string) $i, 6, '0', STR_PAD_LEFT),
                 'expired' => now()->subMinutes(rand(1, 60)),
             ]);
         }
@@ -131,7 +131,7 @@ class RemoveInvalidateOtpTest extends TestCase
             'token' => '111111',
             'expired' => now()->subMinutes(10),
         ]);
-        
+
         OtpToken::create([
             'identity' => 'valid@example.com',
             'token' => '222222',
@@ -188,7 +188,7 @@ class RemoveInvalidateOtpTest extends TestCase
             'token' => '111111',
             'expired' => now()->addMinutes(10),
         ]);
-        
+
         OtpToken::create([
             'identity' => 'valid2@example.com',
             'token' => '222222',
@@ -229,13 +229,13 @@ class RemoveInvalidateOtpTest extends TestCase
             'token' => '111111',
             'expired' => now()->subMinutes(5),
         ]);
-        
+
         OtpToken::create([
             'identity' => 'user2@example.com',
             'token' => '222222',
             'expired' => now()->subMinutes(10),
         ]);
-        
+
         OtpToken::create([
             'identity' => 'user3@example.com',
             'token' => '333333',

@@ -133,7 +133,7 @@ class OtpTest extends TestCase
     public function test_validate_returns_false_for_expired_token()
     {
         $identity = 'test@example.com';
-        
+
         // Create a token that expired 1 minute ago
         $expiredToken = OtpToken::create([
             'identity' => $identity,
@@ -228,7 +228,7 @@ class OtpTest extends TestCase
 
         foreach ($testCases as $testCase) {
             $token = Otp::generate($testCase['identity'], $testCase['expires']);
-            
+
             $this->assertInstanceOf(OtpToken::class, $token);
             $this->assertEquals($testCase['identity'], $token->identity);
             $this->assertNotNull($token->expired);
@@ -241,7 +241,7 @@ class OtpTest extends TestCase
         $token = Otp::generate($identity);
 
         // Test with leading/trailing whitespace
-        $isValid = Otp::validate($identity, ' ' . $token->token . ' ');
+        $isValid = Otp::validate($identity, ' '.$token->token.' ');
 
         // Should fail because token doesn't match exactly
         $this->assertFalse($isValid);
@@ -261,12 +261,12 @@ class OtpTest extends TestCase
     public function test_generate_token_range()
     {
         $tokens = [];
-        
+
         // Generate multiple tokens to ensure they're in valid range
         for ($i = 0; $i < 10; $i++) {
             $token = Otp::generate("test{$i}@example.com");
             $tokens[] = $token->token;
-            
+
             $this->assertGreaterThanOrEqual(100000, (int) $token->token);
             $this->assertLessThanOrEqual(999999, (int) $token->token);
         }
@@ -275,7 +275,7 @@ class OtpTest extends TestCase
     public function test_concurrent_token_generation()
     {
         $identity = 'test@example.com';
-        
+
         // Simulate rapid token generation
         $token1 = Otp::generate($identity);
         $token2 = Otp::generate($identity);
@@ -298,4 +298,3 @@ class OtpTest extends TestCase
         ]);
     }
 }
-

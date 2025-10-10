@@ -8,7 +8,7 @@
 [![License](https://poser.pugx.org/turahe/otp/license)](https://packagist.org/packages/turahe/otp)
 [![PHP Version](https://img.shields.io/packagist/php-v/turahe/otp)](https://packagist.org/packages/turahe/otp)
 [![Laravel Version](https://img.shields.io/badge/Laravel-10%20%7C%2011%20%7C%2012-FF2D20?logo=laravel)](https://laravel.com)
-[![PHPStan](https://img.shields.io/badge/PHPStan-enabled-brightgreen.svg)](https://github.com/phpstan/phpstan)
+[![PHPStan](https://img.shields.io/badge/PHPStan-Level%208%20✓-brightgreen.svg)](https://github.com/phpstan/phpstan)
 
 ## Introduction 🖖
 
@@ -18,7 +18,7 @@ A robust Laravel package for generating and validating OTPs (One Time Passwords)
 
 - 🔐 **Secure OTP Generation**: 6-digit numeric tokens with configurable expiry
 - 📧 **Email Integration**: Built-in email sending with customizable templates
-- 🧪 **Comprehensive Testing**: 87+ tests with 100% coverage of core functionality
+- 🧪 **Comprehensive Testing**: 126+ tests with 100% coverage of core functionality
 - 🚀 **Modern CI/CD**: GitHub Actions with PHP 8.2-8.4 and Laravel 10-12 support
 - 📱 **Flexible Identity**: Support for email, phone numbers, or any string identifier
 - ⏰ **Automatic Cleanup**: Scheduled cleanup of expired tokens
@@ -163,10 +163,10 @@ The package includes comprehensive test coverage organized into Unit and Feature
 # Run all tests
 composer test
 
-# Run only unit tests (72 tests - isolated class testing)
+# Run only unit tests (isolated class testing)
 composer test:unit
 
-# Run only feature tests (33 tests - integration testing)
+# Run only feature tests (integration testing)
 composer test:feature
 
 # Run with coverage report
@@ -175,18 +175,18 @@ composer test -- --coverage-html coverage/
 
 ### Test Structure
 
-**Unit Tests** (`tests/Unit/`) - 72 tests, 114 assertions
+**Unit Tests** (`tests/Unit/`) - Isolated class testing
 - **Helper Functions**: Phone validation, email provider extraction, disposable email detection
 - **Token Service**: OTP generation, validation, expiry handling, serialization
 
-**Feature Tests** (`tests/Feature/`) - 33 tests, 57 assertions
+**Feature Tests** (`tests/Feature/`) - Integration testing
 - **SendOtp Job**: Email queuing, parameter handling, edge cases
 - **RemoveInvalidateOtp Command**: Expired token cleanup, batch processing
 
 ### Test Coverage Summary
 
-- **Total Tests**: 105
-- **Total Assertions**: 171
+- **Total Tests**: 126
+- **Total Assertions**: 274
 - **Code Coverage**: Core functionality fully covered
 - **PHP Versions**: 8.2, 8.3, 8.4
 - **Laravel Versions**: 10.x, 11.x, 12.x
@@ -198,7 +198,7 @@ composer test -- --coverage-html coverage/
 The GitHub Actions workflow runs on every push and pull request:
 
 - **Matrix Testing**: PHP 8.2, 8.3, 8.4 × Laravel 10, 11, 12
-- **Code Quality**: PHP CS Fixer (PSR-12) and PHPStan static analysis
+- **Code Quality**: PHP CS Fixer (PSR-12) and PHPStan Level 8 static analysis (zero errors)
 - **Security**: Composer security audit
 - **Validation**: Composer.json validation and lock file checks
 
@@ -245,6 +245,7 @@ composer test
 |--------|------------|---------|-------------|
 | `identity()` | - | `mixed` | Get token identity |
 | `token()` | - | `string` | Get token value |
+| `plainText()` | - | `string` | Get plain text token value |
 | `expired()` | - | `bool` | Check if token expired |
 | `timeLeft()` | - | `int` | Get seconds until expiry |
 

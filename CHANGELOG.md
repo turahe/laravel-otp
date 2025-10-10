@@ -5,6 +5,58 @@ All notable changes to `turahe/otp` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2025-01-20
+
+### 🚀 Major Improvements
+
+- **PHPStan Level 8**: Achieved zero errors with PHPStan Level 8 static analysis
+- **Code Quality**: Full PSR-12 compliance with comprehensive static analysis
+- **API Enhancement**: Added `plainText()` method to `TokenInterface` and `Token` service
+
+### 🐛 Bug Fixes
+
+- **PHPStan Compliance**: Fixed all 6 PHPStan errors and warnings:
+  - Removed deprecated `checkMissingIterableValueType` configuration
+  - Added missing `plainText()` method to `TokenInterface` and implementation in `Token` service
+  - Fixed `timeLeft()` method return type from `float` to `int`
+  - Fixed parameter type casting in `extend()` method calls
+  - Updated `OtpToken::$fillable` PHPDoc type to `array<int, string>`
+  - Removed unused ignore patterns from PHPStan configuration
+
+### ✨ New Features
+
+- **Token Interface**: Added `plainText(): string` method for accessing plain text token values
+- **Enhanced Documentation**: Updated README with PHPStan Level 8 badge and improved API documentation
+
+### 🔧 Technical Improvements
+
+- **Static Analysis**: 
+  - PHPStan Level 8 with zero errors
+  - Improved type safety across the codebase
+  - Better IDE support with accurate type hints
+
+- **Dependencies**:
+  - Added `phpstan/phpstan: ^1.10` for static analysis
+  - Added `nunomaduro/larastan: ^2.0` for Laravel-specific PHPStan rules
+
+- **Configuration**:
+  - Updated `phpstan.neon` with proper error handling and level 8 analysis
+  - Removed deprecated configuration options
+
+### 📝 Documentation
+
+- **README Updates**:
+  - Updated PHPStan badge to show "Level 8 ✓" status
+  - Enhanced CI/CD pipeline documentation
+  - Added `plainText()` method to API reference
+  - Updated test counts to reflect current state (126 tests, 274 assertions)
+  - Improved code quality section highlighting zero PHPStan errors
+
+### 🧪 Testing
+
+- **Test Suite**: Maintained comprehensive test coverage with 126 tests and 274 assertions
+- **Quality Assurance**: All tests passing with PHPStan Level 8 compliance
+
 ## [1.0.1] - 2025-01-09
 
 ### 🐛 Bug Fixes
