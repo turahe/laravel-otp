@@ -21,6 +21,11 @@ interface TokenInterface
     public function token(): string;
 
     /**
+     * Get the token as plain text.
+     */
+    public function plainText(): string;
+
+    /**
      * Get the date token created.
      */
     public function createdAt(): Carbon;

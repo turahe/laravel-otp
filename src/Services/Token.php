@@ -77,6 +77,11 @@ class Token implements TokenInterface
         return $this->attributes['token'];
     }
 
+    public function plainText(): string
+    {
+        return $this->attributes['token'];
+    }
+
     public function createdAt(): Carbon
     {
         return clone $this->attributes['created_at'];
@@ -99,7 +104,7 @@ class Token implements TokenInterface
 
     public function timeLeft(): int
     {
-        return $this->getNow()->diffInSeconds($this->expiresAt(), false);
+        return (int) $this->getNow()->diffInSeconds($this->expiresAt(), false);
     }
 
     public function expired(): bool
@@ -122,7 +127,7 @@ class Token implements TokenInterface
     public function refresh(): bool
     {
         return $this->extend(
-            $this->getNow()->diffInSeconds($this->updatedAt())
+            (int) $this->getNow()->diffInSeconds($this->updatedAt())
         );
     }
 

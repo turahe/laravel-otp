@@ -13,15 +13,16 @@ class OtpServiceProvider extends ServiceProvider
     {
         $this->app->singleton('otp', function ($app) {
             // Return an anonymous class that delegates to Token instance
-            return new class {
+            return new class
+            {
                 private $token;
-                
+
                 public function __construct()
                 {
                     // Create Token instance without constructor parameters
                     $this->token = new Token('', '', 0);
                 }
-                
+
                 public function __call($method, $parameters)
                 {
                     return $this->token->$method(...$parameters);
